@@ -1,21 +1,21 @@
 /* ==========================================================================
-   Taller Digital · Landing
-   Estilo: minimalista, blanco y negro, mucho aire, tipografía Inter.
-   Colores: todo sale de las variables de :root (claro y oscuro).
-   El canvas del mapa lee --ink, --muted, --line y --bg para dibujarse.
-   Estructura: nav fija · #stage (mapa fijo) · #track (pasos encima) ·
-   bandas de contenido · footer.
-   ========================================================================== */
+	 Taller Digital · Landing
+	 Estilo: minimalista, blanco y negro, mucho aire, tipografía Inter.
+	 Colores: todo sale de las variables de :root (claro y oscuro).
+	 El canvas del mapa lee --ink, --muted, --line y --bg para dibujarse.
+	 Estructura: nav fija · #stage (mapa fijo) · #track (pasos encima) ·
+	 bandas de contenido · footer.
+	 ========================================================================== */
 :root{
-  color-scheme:light dark;
-  --bg:light-dark(#ffffff,#000000);
-  --soft:light-dark(#f5f5f7,#111113);
-  --ink:light-dark(#1d1d1f,#f5f5f7);
-  --muted:light-dark(#6e6e73,#a1a1a6);
-  --line:light-dark(#d2d2d7,#2c2c2e);
-  --glass:light-dark(rgba(255,255,255,.78),rgba(0,0,0,.66));
-  --safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px);
-  --r:18px;
+	color-scheme:light dark;
+	--bg:light-dark(#ffffff,#000000);
+	--soft:light-dark(#f5f5f7,#111113);
+	--ink:light-dark(#1d1d1f,#f5f5f7);
+	--muted:light-dark(#6e6e73,#a1a1a6);
+	--line:light-dark(#d2d2d7,#2c2c2e);
+	--glass:light-dark(rgba(255,255,255,.78),rgba(0,0,0,.66));
+	--safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px);
+	--r:18px;
 }
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
@@ -113,14 +113,14 @@ footer b{color:var(--ink);font-weight:600}
 
 @media(max-width:820px){.links a:not(.btn){display:none}.why{grid-template-columns:1fr}}
 @media(max-width:600px){
-  .read{left:16px;right:16px;bottom:auto;top:calc(72px + var(--safe-t));gap:12px;justify-content:space-between;text-align:left}.read em{display:none}
-  .read b{font-size:24px}.read div:first-child b{font-size:15px}
-  .read{padding:0;background:none}.read small{font-size:11px;white-space:nowrap}
-  .two{grid-template-columns:1fr}
-  .step{align-items:flex-end;padding-bottom:10vh}
-  .step.hero{padding-bottom:7vh}
-  .display{font-size:36px}
-  .card{padding:22px}
+	.read{left:16px;right:16px;bottom:auto;top:calc(72px + var(--safe-t));gap:12px;justify-content:space-between;text-align:left}.read em{display:none}
+	.read b{font-size:24px}.read div:first-child b{font-size:15px}
+	.read{padding:0;background:none}.read small{font-size:11px;white-space:nowrap}
+	.two{grid-template-columns:1fr}
+	.step{align-items:flex-end;padding-bottom:10vh}
+	.step.hero{padding-bottom:7vh}
+	.display{font-size:36px}
+	.card{padding:22px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 

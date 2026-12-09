@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
+  <style>path,rect{color:#1d1d1f}@media(prefers-color-scheme:dark){path,rect{color:#f5f5f7}}</style>
+  <!-- Escuadras de encuadre + bloque: plano y obra -->
+  <path d="M3 11V3h8M29 3h8v8M37 29v8h-8M11 37H3v-8" fill="none" stroke="currentColor" stroke-width="3"/>
+  <rect x="14" y="14" width="12" height="12" fill="currentColor"/>
+</svg>

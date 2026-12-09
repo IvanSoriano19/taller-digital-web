@@ -47,7 +47,7 @@ nav{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;justify-content:
 /* Escenario fijo con el mapa */
 #stage{position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden;background:var(--bg)}
 canvas{position:absolute;inset:0;width:100%;height:100%}
-.read{position:absolute;right:max(4vw,16px);bottom:calc(56px + var(--safe-b));display:flex;gap:40px;align-items:flex-end;text-align:right}
+.read{position:absolute;right:max(4vw,16px);bottom:calc(48px + var(--safe-b));display:flex;gap:40px;align-items:flex-end;text-align:right;padding:30px 0 8px 24px;background:radial-gradient(closest-side,var(--bg) 60%,transparent);background:linear-gradient(90deg,transparent,var(--bg) 18%)}
 .read em{position:absolute;right:0;top:-22px;white-space:nowrap}
 .read small{display:block;font-size:12px;color:var(--muted);margin-bottom:2px}
 .read b{font-weight:600;font-size:clamp(26px,4vw,40px);letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
@@ -115,6 +115,7 @@ footer b{color:var(--ink);font-weight:600}
 @media(max-width:600px){
   .read{left:16px;right:16px;bottom:auto;top:calc(72px + var(--safe-t));gap:12px;justify-content:space-between;text-align:left}.read em{display:none}
   .read b{font-size:24px}.read div:first-child b{font-size:15px}
+  .read{padding:0;background:none}.read small{font-size:11px;white-space:nowrap}
   .two{grid-template-columns:1fr}
   .step{align-items:flex-end;padding-bottom:10vh}
   .step.hero{padding-bottom:7vh}

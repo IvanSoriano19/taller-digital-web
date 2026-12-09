@@ -16,7 +16,7 @@ npx serve .        # o: python3 -m http.server 8000
 index.html          Contenido y estructura
 css/styles.css      Estilos (colores en variables CSS, tema claro y oscuro)
 js/config.js        Nombre, lema y datos de contacto  ← cambiar aquí el nombre
-js/topo-map.js      Animación del mapa topográfico con el scroll (OPTS al principio)
+js/topo-map.js      Animación del mapa: búsqueda, competencia, elección, SEO y final (OPTS al principio)
 js/main.js          Arranque: datos, mapa y formulario
 assets/             Logo y favicon
 ```

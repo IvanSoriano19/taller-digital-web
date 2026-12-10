@@ -14,22 +14,23 @@ npx serve .        # o: python3 -m http.server 8000
 
 ```
 index.html          Contenido y estructura
-css/styles.css      Estilos (colores en variables CSS, tema claro y oscuro)
+css/styles.css      Estilos (colores en variables CSS, modo claro y oscuro)
 js/config.js        Nombre, lema y datos de contacto  ← cambiar aquí el nombre
-js/topo-map.js      Animación del mapa: búsqueda, competencia, elección, SEO y final (OPTS al principio)
-js/animaciones.js   Entradas de tarjetas y secciones con GSAP + ScrollTrigger
-js/main.js          Arranque: datos, mapa y formulario
+js/topo-map.js      Mapa de la historia: una viñeta fija por paso (OPTS al principio)
+js/main.js          Arranque: datos, tema, tamaño del nombre, viñetas, botón de acción y formulario
 assets/             Logo, favicon e imagen para redes (og.png)
 robots.txt          Permite el rastreo y apunta al sitemap
 sitemap.xml         Mapa del sitio para Google (añadir cada página nueva)
 ```
 
-## Animaciones (GSAP)
+## Diseño
 
-- GSAP 3.15.1 y ScrollTrigger se cargan desde jsDelivr con `defer` (sin instalar nada). Para cambiar de versión, editar las dos etiquetas `<script>` del final de `index.html`.
-- El mapa (`js/topo-map.js`) usa ScrollTrigger con `scrub` para seguir el scroll y solo se dibuja mientras está en pantalla. Si GSAP no carga, funciona con su cálculo propio.
-- Solo se anima `opacity` y `transform`. La portada no se anima (es el LCP) y nada se oculta con CSS: sin JavaScript todo se ve.
-- Con "reducir movimiento" activado no hay animaciones de entrada y el mapa sigue al scroll sin retardo.
+- Portada: el nombre en Inter 900 de lado a lado (main.js ajusta el tamaño al ancho; en móvil, dos líneas), un móvil con una web de ejemplo flotando delante y cuatro datos reales en mono en las esquinas.
+- Una sola luz de estudio desde arriba y una sombra suave bajo el móvil. Sin degradados de colores ni brillos.
+- Una sola acción: la barra de vidrio de abajo. Fuera del contacto lleva al formulario; en el contacto, lo envía.
+- Modo claro por defecto. El botón redondo de la barra superior cambia a oscuro y se recuerda (localStorage).
+- Movimiento: solo el móvil flotando (5 s por ciclo). Nada se anima al hacer scroll: el mapa cambia de viñeta según el paso que estés leyendo. Con "reducir movimiento" no se mueve nada.
+- Evitar: etiquetas en mayúsculas sobre los títulos, tarjetas, pastillas, flechas en botones, iconos decorativos, datos inventados y frases de dos palabras.
 
 ## SEO
 

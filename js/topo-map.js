@@ -1,18 +1,16 @@
 /**
  * TopoMap: la historia de un cliente contada sobre un plano topográfico.
  *
- * Al hacer scroll por #track:
- *   1. Búsqueda    – el cliente busca y un radio de búsqueda descubre a la competencia.
+ * Cada paso de la historia tiene su propia viñeta fija del mapa:
+ *   0. Inicio      – solo el cliente en su casa.
+ *   1. Búsqueda    – el radio de búsqueda descubre a la competencia.
  *   2. Elección    – aparece tu empresa y el cliente se decanta por ti.
- *   3. SEO         – tu alcance crece por la zona y más clientes te encuentran.
+ *   3. SEO         – tu alcance cubre la zona y más clientes te encuentran.
  *   4. Final       – vas a la obra, trabajo hecho y nueva reseña.
  *
- * Todo lo ajustable (posiciones, tiempos, textos del mapa) está en OPTS.
- * Los colores salen de las variables CSS (--ink, --muted, --line, --bg).
- *
- * El avance del scroll lo lleva GSAP + ScrollTrigger (scrub suavizado) y el
- * dibujo va en gsap.ticker, que se pausa cuando el mapa sale de pantalla.
- * Si GSAP no carga (sin red, bloqueador…), se usa el cálculo propio de antes.
+ * El mapa no se anima: show(n) dibuja la viñeta del paso n de una vez.
+ * main.js decide qué paso se está leyendo. Todo lo ajustable está en OPTS y
+ * los colores salen de las variables CSS (--ink, --muted, --line, --bg).
  */
 (function () {
 	'use strict';
@@ -43,8 +41,8 @@
 		readouts: { position: [48, 9, 1], calls: [2, 32] },
 		searchRadius: 520,
 		seoRadius: 470,
-		smoothing: .12, // solo si GSAP no ha cargado
-		scrub: .8       // segundos que tarda el mapa en alcanzar al scroll
+		// Momento del recorrido (0-1) que enseña la viñeta de cada paso
+		frames: [0, .29, .53, .79, 1]
 	};
 
 	const ease = x => x * x * (3 - 2 * x);
@@ -58,20 +56,17 @@
 			this.cx = canvas.getContext('2d');
 			this.ui = ui;
 			this.o = opts;
-			this.still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+			this.still = true; // viñetas fijas: sin pulsos ni transiciones
 			this.dpr = Math.min(devicePixelRatio || 1, 2);
 			this.cam = { x: opts.client.x, y: opts.client.y };
 			this.shown = 0;
 			this.time = 0;
-			this.lastStage = '';
 			this.contours = this.buildContours();
 			this.readColors();
 			this.resize = this.resize.bind(this);
-			this.tick = this.tick.bind(this);
-			this.frame = this.frame.bind(this);
 		}
 
-		/* light-dark() solo se resuelve al aplicarse a un elemento: leemos colores ya calculados. */
+		/* Leemos los colores ya calculados del tema activo (claro u oscuro). */
 		readColors() {
 			const b = getComputedStyle(document.body);
 			this.c = { ink: b.color, bg: b.backgroundColor };
@@ -121,11 +116,7 @@
 			this.ox = wide ? W * .6 : W * .5;
 			this.oy = wide ? H * .5 : H * .27;
 			this.fit = Math.min((wide ? W * .7 : W * 1.05) / w, H * (wide ? .8 : .25) / h);
-		}
-
-		progress() {
-			const max = this.ui.track.offsetHeight - innerHeight;
-			return max > 0 ? clamp(scrollY / max) : 0;
+			this.redraw();
 		}
 
 		/* Avance 0-1 dentro de una fase */
@@ -180,30 +171,27 @@
 			cx.lineTo(lerp(a[0], b[0], k), lerp(a[1], b[1], k)); cx.stroke(); cx.setLineDash([]);
 		}
 
-		/* ---------- Fotograma ---------- */
+		/* ---------- Viñetas ---------- */
 
-		/* Sin GSAP: avance y suavizado propios */
-		tick(now) {
-			const s = this.progress();
-			this.shown += (s - this.shown) * (this.still ? 1 : this.o.smoothing);
-			if (Math.abs(s - this.shown) < .0008) this.shown = s;
-			this.draw(this.shown, (now || 0) / 1000);
-			requestAnimationFrame(this.tick);
+		/* Dibuja la viñeta del paso n (sin transición) */
+		show(n) {
+			const f = this.o.frames;
+			this.step = clamp(n, 0, f.length - 1);
+			this.shown = f[this.step];
+			this.cam = this.focus(this.shown);
+			this.redraw();
 		}
 
-		/* Con GSAP: el avance ya llega suavizado por el scrub */
-		frame(time) {
-			this.draw(this.shown, time);
+		redraw() {
+			if (this.W) this.draw(this.shown, 0);
 		}
 
-		/* Etapa nueva: fundido corto del rótulo (solo opacity y transform) */
-		setStage(text) {
-			if (text === this.lastStage) return;
-			const el = this.ui.stage, first = !this.lastStage;
-			this.lastStage = el.textContent = text;
-			if (window.gsap && !this.still && !first) {
-				gsap.fromTo(el, { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: .35, ease: 'power2.out', overwrite: true });
-			}
+		/* Punto del mundo al que mira la cámara en el momento t */
+		focus(t) {
+			// Del cliente al tramo cliente-empresa, y ahí se queda (el texto va a la izquierda)
+			const o = this.o, pC = this.phase(t, 'choose');
+			const mid = [(o.client.x + o.you.x) / 2, (o.client.y + o.you.y) / 2];
+			return { x: lerp(o.client.x, mid[0], ease(pC)), y: lerp(o.client.y, mid[1], ease(pC)) };
 		}
 
 		draw(t, time) {
@@ -212,12 +200,8 @@
 			const pS = this.phase(t, 'search'), pC = this.phase(t, 'choose'), pO = this.phase(t, 'seo'), pF = this.phase(t, 'finish');
 			const client = [o.client.x, o.client.y], you = [o.you.x, o.you.y];
 
-			// Cámara: del cliente, al tramo cliente-empresa, a tu zona y de vuelta al tramo
-			const mid = [(client[0] + you[0]) / 2, (client[1] + you[1]) / 2];
-			let fx = lerp(client[0], mid[0], ease(pC)), fy = lerp(client[1], mid[1], ease(pC));
-			fx = lerp(fx, you[0] + 60, ease(pO) * (1 - ease(pF))); fy = lerp(fy, you[1] + 60, ease(pO) * (1 - ease(pF)));
-			const k = this.still ? 1 : .15;
-			this.cam.x += (fx - this.cam.x) * k; this.cam.y += (fy - this.cam.y) * k;
+			// Cámara: fija en el punto de la viñeta
+			this.cam = this.focus(t);
 			const z = this.fit * (1.25 + .25 * ease(clamp(t / .1)) - .2 * ease(pO) * (1 - ease(pF)));
 			const X = x => (x - this.cam.x) * z + this.ox, Y = y => (y - this.cam.y) * z + this.oy;
 			const P = p => [X(p[0]), Y(p[1])];
@@ -320,45 +304,16 @@
 				this.label('★★★★★  Nueva reseña', C0[0], C0[1] + 44 * u, C.ink, false, 'center');
 				cx.globalAlpha = 1;
 			}
-
-			// Marcador
-			const st = o.stageNames, R = o.readouts;
-			const stage = pF > .05 ? st[4] : pO > .05 ? st[3] : pC > .05 ? st[2] : pS > .3 ? st[1] : st[0];
-			const pos = pO > 0 ? lerp(R.position[1], R.position[2], ease(pO)) : lerp(R.position[0], R.position[1], ease(pC));
-			this.setStage(stage);
-			this.ui.position.textContent = '#' + Math.max(1, Math.round(pos));
-			this.ui.calls.textContent = Math.round(lerp(R.calls[0], R.calls[1], ease(clamp((t - o.phases.choose[0]) / (o.phases.finish[1] - o.phases.choose[0])))));
-			this.ui.bar.style.transform = 'scaleX(' + t.toFixed(4) + ')';
 		}
 
 		start() {
 			addEventListener('resize', this.resize);
-			matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => this.readColors());
-			new MutationObserver(() => this.readColors()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+			// Al cambiar de tema claro/oscuro, se vuelven a leer los colores y se redibuja
+			new MutationObserver(() => { this.readColors(); this.redraw(); })
+				.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 			this.resize();
-			if (window.gsap && window.ScrollTrigger) this.startGsap();
-			else requestAnimationFrame(this.tick);
-		}
-
-		startGsap() {
-			gsap.registerPlugin(ScrollTrigger);
-			const track = this.ui.track;
-
-			// Scroll de #track → avance 0-1 del recorrido. Con movimiento reducido, sin retardo.
-			gsap.to(this, {
-				shown: 1,
-				ease: 'none',
-				scrollTrigger: { trigger: track, start: 'top top', end: 'bottom bottom', scrub: this.still ? true : this.o.scrub }
-			});
-
-			// Solo dibujamos mientras el mapa se ve (ahorra batería y CPU en el resto de la página)
-			ScrollTrigger.create({
-				trigger: track,
-				start: 'top bottom',
-				end: 'bottom top',
-				onToggle: self => self.isActive ? gsap.ticker.add(this.frame) : gsap.ticker.remove(this.frame)
-			});
-			this.draw(this.shown, 0);
+			this.show(0);
+			return this;
 		}
 	}
 

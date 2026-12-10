@@ -16,8 +16,8 @@ npx serve .        # o: python3 -m http.server 8000
 index.html          Contenido y estructura
 css/styles.css      Estilos (colores en variables CSS, modo claro y oscuro)
 js/config.js        Nombre, lema y datos de contacto  ← cambiar aquí el nombre
-js/topo-map.js      Mapa de la historia: una viñeta fija por paso (OPTS al principio)
-js/main.js          Arranque: datos, tema, tamaño del nombre, viñetas, botón de acción y formulario
+js/topo-map.js      Mapa de la historia, avanza con el scroll (OPTS al principio)
+js/main.js          Arranque: datos, tema, tamaño del nombre, mapa, botón de acción y formulario
 assets/             Logo, favicon e imagen para redes (og.png)
 robots.txt          Permite el rastreo y apunta al sitemap
 sitemap.xml         Mapa del sitio para Google (añadir cada página nueva)
@@ -29,7 +29,7 @@ sitemap.xml         Mapa del sitio para Google (añadir cada página nueva)
 - Una sola luz de estudio desde arriba y una sombra suave bajo el móvil. Sin degradados de colores ni brillos.
 - Una sola acción: la barra de vidrio de abajo. Fuera del contacto lleva al formulario; en el contacto, lo envía.
 - Modo claro por defecto. El botón redondo de la barra superior cambia a oscuro y se recuerda (localStorage).
-- Movimiento: solo el móvil flotando (5 s por ciclo). Nada se anima al hacer scroll: el mapa cambia de viñeta según el paso que estés leyendo. Con "reducir movimiento" no se mueve nada.
+- Movimiento: el móvil flotando (5 s por ciclo) y el mapa de la historia, que avanza con el scroll (búsqueda, competencia, te elige, SEO y reseña). Nada más aparece al bajar. Con "reducir movimiento" el móvil se queda quieto y el mapa sigue al scroll sin suavizado.
 - Evitar: etiquetas en mayúsculas sobre los títulos, tarjetas, pastillas, flechas en botones, iconos decorativos, datos inventados y frases de dos palabras.
 
 ## SEO

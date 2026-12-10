@@ -1,8 +1,7 @@
 /**
  * Arranque de la landing: datos de la empresa, tema, nombre a todo el ancho,
- * viñetas del mapa, botón de acción y formulario.
- * Aquí no hay animaciones: el único movimiento de la página es el móvil
- * flotando, y va en CSS.
+ * mapa de la historia, botón de acción y formulario.
+ * Movimiento: el móvil flotando (CSS) y el mapa, que sigue al scroll.
  */
 (function () {
 	'use strict';
@@ -49,13 +48,8 @@
 	addEventListener('resize', ajustaMarca);
 	if (document.fonts) document.fonts.ready.then(ajustaMarca);
 
-	// 4. Mapa: cada paso de la historia enseña su viñeta, sin transiciones
-	const mapa = new window.TopoMap($('c'), {}).start();
-	const pasos = document.querySelectorAll('#track .step');
-	const obs = new IntersectionObserver(entradas => {
-		entradas.forEach(e => { if (e.isIntersecting) mapa.show(+e.target.dataset.paso); });
-	}, { rootMargin: '-50% 0px -50% 0px' });
-	pasos.forEach(p => obs.observe(p));
+	// 4. Mapa: avanza con el scroll de la historia
+	new window.TopoMap($('c'), { track: $('track') }).start();
 
 	// 5. Formulario (de muestra: aún no envía nada)
 	const form = $('f'), ok = $('ok');

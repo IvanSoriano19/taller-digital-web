@@ -1,16 +1,17 @@
 /**
  * TopoMap: la historia de un cliente contada sobre un plano topográfico.
  *
- * Cada paso de la historia tiene su propia viñeta fija del mapa:
+ * Al hacer scroll por #track el mapa avanza con la historia:
  *   0. Inicio      – solo el cliente en su casa.
  *   1. Búsqueda    – el radio de búsqueda descubre a la competencia.
  *   2. Elección    – aparece tu empresa y el cliente se decanta por ti.
  *   3. SEO         – tu alcance cubre la zona y más clientes te encuentran.
  *   4. Final       – vas a la obra, trabajo hecho y nueva reseña.
  *
- * El mapa no se anima: show(n) dibuja la viñeta del paso n de una vez.
- * main.js decide qué paso se está leyendo. Todo lo ajustable está en OPTS y
- * los colores salen de las variables CSS (--ink, --muted, --line, --bg).
+ * El avance sigue al scroll con un suavizado corto y solo se redibuja cuando
+ * cambia. Sin pulsos ni efectos con el tiempo. Con "reducir movimiento" sigue
+ * al scroll sin suavizado. Todo lo ajustable está en OPTS y los colores salen
+ * de las variables CSS (--ink, --muted, --line, --bg).
  */
 (function () {
 	'use strict';
@@ -41,8 +42,7 @@
 		readouts: { position: [48, 9, 1], calls: [2, 32] },
 		searchRadius: 520,
 		seoRadius: 470,
-		// Momento del recorrido (0-1) que enseña la viñeta de cada paso
-		frames: [0, .29, .53, .79, 1]
+		smoothing: .12 // cuánto tarda el mapa en alcanzar al scroll (1 = sin retardo)
 	};
 
 	const ease = x => x * x * (3 - 2 * x);
@@ -56,7 +56,8 @@
 			this.cx = canvas.getContext('2d');
 			this.ui = ui;
 			this.o = opts;
-			this.still = true; // viñetas fijas: sin pulsos ni transiciones
+			this.still = true; // sin pulsos ni efectos que dependan del tiempo
+			this.reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 			this.dpr = Math.min(devicePixelRatio || 1, 2);
 			this.cam = { x: opts.client.x, y: opts.client.y };
 			this.shown = 0;
@@ -64,6 +65,7 @@
 			this.contours = this.buildContours();
 			this.readColors();
 			this.resize = this.resize.bind(this);
+			this.tick = this.tick.bind(this);
 		}
 
 		/* Leemos los colores ya calculados del tema activo (claro u oscuro). */
@@ -171,15 +173,20 @@
 			cx.lineTo(lerp(a[0], b[0], k), lerp(a[1], b[1], k)); cx.stroke(); cx.setLineDash([]);
 		}
 
-		/* ---------- Viñetas ---------- */
+		/* ---------- Avance con el scroll ---------- */
 
-		/* Dibuja la viñeta del paso n (sin transición) */
-		show(n) {
-			const f = this.o.frames;
-			this.step = clamp(n, 0, f.length - 1);
-			this.shown = f[this.step];
-			this.cam = this.focus(this.shown);
-			this.redraw();
+		/* 0-1: cuánto se ha recorrido de #track */
+		progress() {
+			const t = this.ui.track, max = t.offsetHeight - innerHeight;
+			return max > 0 ? clamp(-t.getBoundingClientRect().top / max) : 0;
+		}
+
+		tick() {
+			const s = this.progress();
+			this.shown += (s - this.shown) * (this.reduce ? 1 : this.o.smoothing);
+			if (Math.abs(s - this.shown) < .0008) this.shown = s;
+			if (this.shown !== this.drawn) { this.drawn = this.shown; this.redraw(); }
+			requestAnimationFrame(this.tick);
 		}
 
 		redraw() {
@@ -200,7 +207,7 @@
 			const pS = this.phase(t, 'search'), pC = this.phase(t, 'choose'), pO = this.phase(t, 'seo'), pF = this.phase(t, 'finish');
 			const client = [o.client.x, o.client.y], you = [o.you.x, o.you.y];
 
-			// Cámara: fija en el punto de la viñeta
+			// Cámara: del cliente al tramo cliente-empresa
 			this.cam = this.focus(t);
 			const z = this.fit * (1.25 + .25 * ease(clamp(t / .1)) - .2 * ease(pO) * (1 - ease(pF)));
 			const X = x => (x - this.cam.x) * z + this.ox, Y = y => (y - this.cam.y) * z + this.oy;
@@ -312,7 +319,8 @@
 			new MutationObserver(() => { this.readColors(); this.redraw(); })
 				.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 			this.resize();
-			this.show(0);
+			this.shown = this.progress();
+			requestAnimationFrame(this.tick);
 			return this;
 		}
 	}

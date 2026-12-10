@@ -78,6 +78,7 @@
 	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 	<link rel="stylesheet" href="css/styles.css">
 	<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+	<link rel="preconnect" href="https://cdn.jsdelivr.net">
 </head>
 
 <body>
@@ -330,9 +331,13 @@
 		</div>
 	</footer>
 
-	<script src="js/config.js"></script>
-	<script src="js/topo-map.js"></script>
-	<script src="js/main.js"></script>
+	<!-- Animaciones: GSAP + ScrollTrigger desde CDN. Todo con defer: no bloquea el pintado y se ejecuta en orden. -->
+	<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js" defer></script>
+	<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js" defer></script>
+	<script src="js/config.js" defer></script>
+	<script src="js/topo-map.js" defer></script>
+	<script src="js/animaciones.js" defer></script>
+	<script src="js/main.js" defer></script>
 </body>
 
 </html>

@@ -17,11 +17,19 @@ index.html          Contenido y estructura
 css/styles.css      Estilos (colores en variables CSS, tema claro y oscuro)
 js/config.js        Nombre, lema y datos de contacto  ← cambiar aquí el nombre
 js/topo-map.js      Animación del mapa: búsqueda, competencia, elección, SEO y final (OPTS al principio)
+js/animaciones.js   Entradas de tarjetas y secciones con GSAP + ScrollTrigger
 js/main.js          Arranque: datos, mapa y formulario
 assets/             Logo, favicon e imagen para redes (og.png)
 robots.txt          Permite el rastreo y apunta al sitemap
 sitemap.xml         Mapa del sitio para Google (añadir cada página nueva)
 ```
+
+## Animaciones (GSAP)
+
+- GSAP 3.15.1 y ScrollTrigger se cargan desde jsDelivr con `defer` (sin instalar nada). Para cambiar de versión, editar las dos etiquetas `<script>` del final de `index.html`.
+- El mapa (`js/topo-map.js`) usa ScrollTrigger con `scrub` para seguir el scroll y solo se dibuja mientras está en pantalla. Si GSAP no carga, funciona con su cálculo propio.
+- Solo se anima `opacity` y `transform`. La portada no se anima (es el LCP) y nada se oculta con CSS: sin JavaScript todo se ve.
+- Con "reducir movimiento" activado no hay animaciones de entrada y el mapa sigue al scroll sin retardo.
 
 ## SEO
 

@@ -9,6 +9,10 @@
  *
  * Todo lo ajustable (posiciones, tiempos, textos del mapa) está en OPTS.
  * Los colores salen de las variables CSS (--ink, --muted, --line, --bg).
+ *
+ * El avance del scroll lo lleva GSAP + ScrollTrigger (scrub suavizado) y el
+ * dibujo va en gsap.ticker, que se pausa cuando el mapa sale de pantalla.
+ * Si GSAP no carga (sin red, bloqueador…), se usa el cálculo propio de antes.
  */
 (function () {
 	'use strict';
@@ -39,7 +43,8 @@
 		readouts: { position: [48, 9, 1], calls: [2, 32] },
 		searchRadius: 520,
 		seoRadius: 470,
-		smoothing: .12
+		smoothing: .12, // solo si GSAP no ha cargado
+		scrub: .8       // segundos que tarda el mapa en alcanzar al scroll
 	};
 
 	const ease = x => x * x * (3 - 2 * x);
@@ -58,10 +63,12 @@
 			this.cam = { x: opts.client.x, y: opts.client.y };
 			this.shown = 0;
 			this.time = 0;
+			this.lastStage = '';
 			this.contours = this.buildContours();
 			this.readColors();
 			this.resize = this.resize.bind(this);
 			this.tick = this.tick.bind(this);
+			this.frame = this.frame.bind(this);
 		}
 
 		/* light-dark() solo se resuelve al aplicarse a un elemento: leemos colores ya calculados. */
@@ -175,12 +182,33 @@
 
 		/* ---------- Fotograma ---------- */
 
+		/* Sin GSAP: avance y suavizado propios */
 		tick(now) {
-			const { cx, o, W, H } = this, C = this.c, s = this.progress();
-			this.time = (now || 0) / 1000;
-			this.shown += (s - this.shown) * (this.still ? 1 : o.smoothing);
+			const s = this.progress();
+			this.shown += (s - this.shown) * (this.still ? 1 : this.o.smoothing);
 			if (Math.abs(s - this.shown) < .0008) this.shown = s;
-			const t = this.shown;
+			this.draw(this.shown, (now || 0) / 1000);
+			requestAnimationFrame(this.tick);
+		}
+
+		/* Con GSAP: el avance ya llega suavizado por el scrub */
+		frame(time) {
+			this.draw(this.shown, time);
+		}
+
+		/* Etapa nueva: fundido corto del rótulo (solo opacity y transform) */
+		setStage(text) {
+			if (text === this.lastStage) return;
+			const el = this.ui.stage, first = !this.lastStage;
+			this.lastStage = el.textContent = text;
+			if (window.gsap && !this.still && !first) {
+				gsap.fromTo(el, { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: .35, ease: 'power2.out', overwrite: true });
+			}
+		}
+
+		draw(t, time) {
+			const { cx, o, W, H } = this, C = this.c;
+			this.time = time;
 			const pS = this.phase(t, 'search'), pC = this.phase(t, 'choose'), pO = this.phase(t, 'seo'), pF = this.phase(t, 'finish');
 			const client = [o.client.x, o.client.y], you = [o.you.x, o.you.y];
 
@@ -297,12 +325,10 @@
 			const st = o.stageNames, R = o.readouts;
 			const stage = pF > .05 ? st[4] : pO > .05 ? st[3] : pC > .05 ? st[2] : pS > .3 ? st[1] : st[0];
 			const pos = pO > 0 ? lerp(R.position[1], R.position[2], ease(pO)) : lerp(R.position[0], R.position[1], ease(pC));
-			this.ui.stage.textContent = stage;
+			this.setStage(stage);
 			this.ui.position.textContent = '#' + Math.max(1, Math.round(pos));
 			this.ui.calls.textContent = Math.round(lerp(R.calls[0], R.calls[1], ease(clamp((t - o.phases.choose[0]) / (o.phases.finish[1] - o.phases.choose[0])))));
-			this.ui.bar.style.width = (s * 100) + '%';
-
-			requestAnimationFrame(this.tick);
+			this.ui.bar.style.transform = 'scaleX(' + t.toFixed(4) + ')';
 		}
 
 		start() {
@@ -310,7 +336,29 @@
 			matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => this.readColors());
 			new MutationObserver(() => this.readColors()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 			this.resize();
-			requestAnimationFrame(this.tick);
+			if (window.gsap && window.ScrollTrigger) this.startGsap();
+			else requestAnimationFrame(this.tick);
+		}
+
+		startGsap() {
+			gsap.registerPlugin(ScrollTrigger);
+			const track = this.ui.track;
+
+			// Scroll de #track → avance 0-1 del recorrido. Con movimiento reducido, sin retardo.
+			gsap.to(this, {
+				shown: 1,
+				ease: 'none',
+				scrollTrigger: { trigger: track, start: 'top top', end: 'bottom bottom', scrub: this.still ? true : this.o.scrub }
+			});
+
+			// Solo dibujamos mientras el mapa se ve (ahorra batería y CPU en el resto de la página)
+			ScrollTrigger.create({
+				trigger: track,
+				start: 'top bottom',
+				end: 'bottom top',
+				onToggle: self => self.isActive ? gsap.ticker.add(this.frame) : gsap.ticker.remove(this.frame)
+			});
+			this.draw(this.shown, 0);
 		}
 	}
 

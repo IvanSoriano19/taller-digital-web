@@ -247,9 +247,10 @@ canvas {
 
 .bar u {
 	position: absolute;
-	inset: 0 auto 0 0;
-	width: 0;
-	background: var(--ink)
+	inset: 0;
+	background: var(--ink);
+	transform-origin: left;
+	transform: scaleX(0)
 }
 
 /* Pasos que pasan por encima del mapa */

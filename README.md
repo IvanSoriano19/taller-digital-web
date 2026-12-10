@@ -25,7 +25,7 @@ sitemap.xml         Mapa del sitio para Google (añadir cada página nueva)
 
 ## Diseño
 
-- Portada: el nombre en Inter 900 de lado a lado (main.js ajusta el tamaño al ancho; en móvil, dos líneas), un móvil con una web de ejemplo flotando delante y cuatro datos reales en mono en las esquinas.
+- Portada: el nombre en Inter 900 de lado a lado (main.js ajusta el tamaño al ancho; en móvil, dos líneas), un móvil con una web de ejemplo flotando delante y dos datos reales en mono en las esquinas de abajo.
 - Una sola luz de estudio desde arriba y una sombra suave bajo el móvil. Sin degradados de colores ni brillos.
 - Una sola acción: la barra de vidrio de abajo. Fuera del contacto lleva al formulario; en el contacto, lo envía.
 - Modo claro por defecto. El botón redondo de la barra superior cambia a oscuro y se recuerda (localStorage).
